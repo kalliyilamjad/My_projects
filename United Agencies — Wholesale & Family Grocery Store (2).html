@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>United Agencies — Wholesale &amp; Family Grocery Store</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            emeraldBrand: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth custom animations & micro-interactions */
+    @keyframes popHeart {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.45); }
+      70% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popHeart 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes toastBounce {
+      0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+      60% { opacity: 1; transform: translateY(-4px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastBounce 0.32s ease-out forwards;
+    }
+
+    /* Hide scrollbars cleanly for horizontal category strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Card hover lift & soft emerald glow */
+    .product-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 34px -12px rgba(6, 95, 70, 0.16), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+      border-color: rgba(5, 150, 105, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-cream text-stone-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- Sticky Top Navbar -->
+  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-900 text-white flex items-center justify-center shadow-md shadow-emerald-900/20 shrink-0">
+          <i class="fa-solid fa-basket-shopping text-lg"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-emerald-950 leading-none">United Agencies</h1>
+          <p class="text-[11px] text-stone-500 font-medium mt-0.5 truncate">Kerala Wholesale &amp; Family Essentials</p>
+        </div>
+      </div>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-2">
+        <!-- Settings Button -->
+        <button id="openSettingsBtn" type="button" title="Shop WhatsApp Settings"
+          class="p-2.5 rounded-xl bg-white border border-stone-200 text-stone-600 hover:text-emerald-700 hover:border-emerald-300 transition shadow-sm flex items-center justify-center">
+          <i class="fa-solid fa-gear text-sm"></i>
+        </button>
+
+        <!-- Saved Filter Quick Button -->
+        <button id="savedNavBtn" type="button"
+          class="relative px-3 py-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:text-rose-600 hover:border-rose-200 transition shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
+          <i class="fa-regular fa-heart" id="savedNavIcon"></i>
+          <span class="hidden sm:inline">Saved</span>
+          <span id="savedCountBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Cart Button -->
+        <button id="openCartBtn" type="button"
+          class="relative px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white transition shadow-md shadow-emerald-900/20 flex items-center gap-2 text-xs sm:text-sm font-semibold">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="hidden sm:inline">Order Cart</span>
+          <span id="cartCountBadge" class="min-w-[20px] h-[20px] px-1.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white">
+    <!-- Subtle decorative background circles -->
+    <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-amber-300 text-xs font-semibold border border-white/15 mb-3">
+          <i class="fa-solid fa-bolt"></i> Direct Godown Dispatch &bull; WhatsApp Ordering
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+          Fresh Wholesale &amp; Family Essentials &mdash; <span class="text-amber-300">Direct from Our Godown</span>
+        </h2>
+        <p class="mt-2.5 text-emerald-100/90 text-sm sm:text-base max-w-2xl">
+          Browse our full stock of basmati &amp; kolam rice, puttu podi, oils, pasta, vermicelli, dairy, snacks &amp; sweets. React to favorites, add quantities, and send your exact order straight to WhatsApp.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="mt-5 relative max-w-xl group">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 group-focus-within:text-emerald-700 transition"></i>
+          <input id="searchInput" type="text" placeholder="Search rice, Bambino, Milma, coconut oil, vermicelli..."
+            class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white text-stone-800 placeholder-stone-400 text-sm font-medium shadow-xl shadow-emerald-950/25 border-2 border-transparent focus:border-amber-400 focus:outline-none transition" />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="mt-6 grid grid-cols-3 gap-3 max-w-md">
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-3.5 py-2.5 border border-white/10">
+            <div class="text-lg sm:text-2xl font-extrabold text-white" id="statTotalProducts">61</div>
+            <div class="text-[11px] text-emerald-100/80 font-medium">Total Products</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-3.5 py-2.5 border border-white/10">
+            <div class="text-lg sm:text-2xl font-extrabold text-white" id="statCategories">9</div>
+            <div class="text-[11px] text-emerald-100/80 font-medium">Categories</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-3.5 py-2.5 border border-white/10">
+            <div class="text-lg sm:text-2xl font-extrabold text-amber-300" id="statOffers">9</div>
+            <div class="text-[11px] text-emerald-100/80 font-medium">Live Offers</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Easy Category Jump Grid (Visible when browsing "All" without search) -->
+    <section id="categoryShowcase" class="mb-7">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-emerald-950 flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-emerald-600"></i>
+          Shop by Category
+        </h3>
+        <span class="text-xs font-medium text-stone-500">Tap any category to jump in</span>
+      </div>
+      <div id="categoryCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Filter Controls Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <!-- Category Pills (Horizontally scrollable on mobile) -->
+      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Offers Only Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="offersToggleBtn" type="button"
+          class="px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white border-stone-200 text-stone-700 hover:border-amber-400 hover:text-amber-700 shadow-sm">
+          <i class="fa-solid fa-fire text-amber-500"></i>
+          Offers Only
+        </button>
+      </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="flex items-center justify-between mb-4 text-xs sm:text-sm text-stone-500 font-medium">
+      <p id="resultsText">Showing all products</p>
+      <button id="resetFiltersBtn" type="button" class="hidden text-emerald-700 hover:text-emerald-900 font-semibold underline underline-offset-2">
+        Reset filters
+      </button>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+      <!-- Product cards rendered by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-stone-200/80 shadow-sm">
+      <div class="text-5xl mb-3">🧺</div>
+      <h3 class="text-lg font-bold text-stone-800">No matching products found</h3>
+      <p class="text-sm text-stone-500 mt-1">Try clearing your search or switching back to &ldquo;All&rdquo; categories.</p>
+      <button type="button" onclick="resetAllFilters()"
+        class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition">
+        Show All Products
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-stone-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <div>
+        <span class="font-bold text-emerald-900">United Agencies</span> &bull; Wholesale &amp; Family Grocery Store
+      </div>
+      <div>
+        Items marked &ldquo;Price on confirmation&rdquo; will be quoted when you send your order on WhatsApp.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Cart Drawer Backdrop -->
+  <div id="cartBackdrop" class="fixed inset-0 bg-stone-950/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+
+  <!-- Slide-Over Shopping Cart Drawer -->
+  <aside id="cartDrawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-emerald-900 text-white">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-cart-shopping text-amber-300"></i>
+        <h2 class="font-bold text-base">Your Order List</h2>
+      </div>
+      <button id="closeCartBtn" type="button" class="p-2 rounded-lg hover:bg-white/10 transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Items -->
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-cream">
+      <!-- Cart items injected by JS -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="p-4 border-t border-stone-200 bg-white space-y-3">
+      <!-- Customer Details -->
+      <div class="grid grid-cols-1 gap-2">
+        <input id="customerNameInput" type="text" placeholder="Your Name (e.g., Rahman / Family)"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-emerald-600 transition" />
+        <input id="deliveryNoteInput" type="text" placeholder="Delivery / pickup note (optional)"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-emerald-600 transition" />
+      </div>
+
+      <!-- Totals -->
+      <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-100">
+        <div class="flex items-center justify-between text-sm font-bold text-emerald-950">
+          <span>Priced Items Subtotal</span>
+          <span id="cartSubtotal">₹0</span>
+        </div>
+        <p id="cartUnpricedNote" class="text-[11px] text-stone-600 mt-1 hidden">
+          + Some items are &ldquo;Price on confirmation&rdquo; via WhatsApp.
+        </p>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex gap-2">
+        <button id="clearCartBtn" type="button"
+          class="px-3.5 py-3 rounded-xl border border-stone-200 text-stone-600 hover:text-rose-600 hover:border-rose-200 text-xs font-semibold transition">
+          Clear
+        </button>
+        <button id="sendWhatsAppBtn" type="button"
+          class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          Send Order via WhatsApp
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shop Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-stone-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-stone-900">Shop Settings</h3>
+        <button id="closeSettingsBtn" type="button" class="text-stone-400 hover:text-stone-700 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-xs text-stone-500 mb-3">
+        Set the WhatsApp number that will receive orders from this storefront (include country code, e.g., <span class="font-mono text-stone-700">+919876543210</span>).
+      </p>
+      <label class="block text-xs font-semibold text-stone-700 mb-1">WhatsApp Order Number</label>
+      <input id="whatsappNumberInput" type="tel" placeholder="+91XXXXXXXXXX"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-mono focus:outline-none focus:border-emerald-600 transition mb-4" />
+      <div class="flex justify-end gap-2">
+        <button id="cancelSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition">
+          Cancel
+        </button>
+        <button id="saveSettingsBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition">
+          Save Number
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <script>
+    /**
+     * United Agencies — Complete Deduplicated Product Catalog (61 items)
+     * Each item supports an optional local photo at `images/<slug>.jpg`
+     * with a clean gradient/emoji fallback if the file is not present.
+     */
+    const PRODUCTS = [
+      // Rice (11)
+      { id: 1, name: "Manimaran (മണിമാരൻ) Slender Grain Rice", pack: "30 Kg", category: "Rice", price: 3750, mrp: 3750, priceNote: "MRP ₹3,750", offer: null, image: "images/manimaran-30kg.jpg" },
+      { id: 2, name: "Rabbit Broken Rice", pack: "50 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: null, image: "images/rabbit-broken-rice-50kg.jpg" },
+      { id: 3, name: "Naira Premium XXXL Basmati Rice (Creamy Sella)", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: null, image: "images/naira-xxxl-basmati-30kg.jpg" },
+      { id: 4, name: "Perfect Basmati Creamy Sella Rice", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: null, image: "images/perfect-basmati-30kg.jpg" },
+      { id: 5, name: "Rehaan Extra Long Grain 1121 Basmati Rice (No. 1)", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: "Free Gift Inside", image: "images/rehaan-no1-basmati-30kg.jpg" },
+      { id: 6, name: "Rehaan Supreme Extra Long Grain 1121 Basmati Rice (Creamy Sella)", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: "Free Gift Inside", image: "images/rehaan-supreme-basmati-30kg.jpg" },
+      { id: 7, name: "Padathe (പാടത്തെ) Kolam Rice (Old Rice)", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: null, image: "images/padathe-kolam-30kg.jpg" },
+      { id: 8, name: "921 Gold Traditional Basmati Rice", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: null, image: "images/921-gold-basmati-30kg.jpg" },
+      { id: 9, name: "921 Royal 1121 Golden Sella Basmati Rice", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: "Free Gift Inside", image: "images/921-royal-1121-30kg.jpg" },
+      { id: 10, name: "921 Paradise 1121 Golden Sella Basmati Rice", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: "Free Gift Inside", image: "images/921-paradise-1121-30kg.jpg" },
+      { id: 11, name: "India Gate Wada Kolam Rice", pack: "30 Kg", category: "Rice", price: null, priceNote: "Price on request", offer: null, image: "images/india-gate-wada-kolam-30kg.jpg" },
+
+      // Rice Flour (7)
+      { id: 12, name: "Puncha Steamed Puttu Podi", pack: "1 Kg", category: "Rice Flour", price: null, priceNote: "Price on request", offer: null, image: "images/puncha-puttu-podi-1kg.jpg" },
+      { id: 13, name: "Puncha Roasted Appam / Idiyappam / Pathiri Podi", pack: "1 Kg", category: "Rice Flour", price: null, priceNote: "Price on request", offer: null, image: "images/puncha-appam-podi-1kg.jpg" },
+      { id: 14, name: "Puncha Roasted Appam / Idiyappam / Pathiri Podi", pack: "500 g", category: "Rice Flour", price: null, priceNote: "Price on request", offer: null, image: "images/puncha-appam-podi-500g.jpg" },
+      { id: 15, name: "Puncha Roasted Rice Powder", pack: "5 Kg Bag", category: "Rice Flour", price: null, priceNote: "Price on request", offer: null, image: "images/puncha-rice-powder-5kg.jpg" },
+      { id: 16, name: "VamoS White Steam Puttupodi", pack: "1 Kg", category: "Rice Flour", price: null, priceNote: "Price on request", offer: null, image: "images/vamos-puttu-podi-1kg.jpg" },
+      { id: 17, name: "VamoS Appam / Idiyappam / Pathiri Podi", pack: "1 Kg", category: "Rice Flour", price: null, priceNote: "Price on request", offer: null, image: "images/vamos-appam-podi-1kg.jpg" },
+      { id: 18, name: "SNRS Food Products Rice Powder (അരിപ്പൊടി)", pack: "500 g", category: "Rice Flour", price: null, priceNote: "Price on request", offer: null, image: "images/snrs-rice-powder-500g.jpg" },
+
+      // Dairy (3)
+      { id: 19, name: "Milma Long Life UHT Toned Milk (3% min fat)", pack: "Tetra Pack", category: "Dairy", price: null, priceNote: "Price on request", offer: null, image: "images/milma-long-life.jpg" },
+      { id: 20, name: "Milma Day to Day Dairy Whitener", pack: "Pouch", category: "Dairy", price: null, priceNote: "Price on request", offer: null, image: "images/milma-day-to-day.jpg" },
+      { id: 21, name: "Milma Spray Dried High Fat Dairy Whitener", pack: "10 Kg Bag", category: "Dairy", price: 4380, priceNote: "₹438/kg", offer: null, image: "images/milma-whitener-10kg.jpg" },
+
+      // Pasta & Noodles (8)
+      { id: 22, name: "Bambino Penne Pasta (Durum Wheat, No Maida)", pack: "Pack", category: "Pasta & Noodles", price: 70, mrp: 140, priceNote: "MRP ₹140", offer: "50% Off", image: "images/bambino-penne.jpg" },
+      { id: 23, name: "Bambino Spirali Pasta (Durum Wheat, No Maida)", pack: "Pack", category: "Pasta & Noodles", price: 70, mrp: 140, priceNote: "MRP ₹140", offer: "50% Off", image: "images/bambino-spirali.jpg" },
+      { id: 24, name: "Bambino Elbow Pasta (Durum Wheat, No Maida)", pack: "Pack", category: "Pasta & Noodles", price: 70, mrp: 140, priceNote: "MRP ₹140", offer: "50% Off", image: "images/bambino-elbow.jpg" },
+      { id: 25, name: "Bambino Nutraawell Elbow Macaroni (Fortified)", pack: "Pack", category: "Pasta & Noodles", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-macaroni.jpg" },
+      { id: 26, name: "Bambino Pasta Shott Cheesy Tomato", pack: "Pouch (3 Mins)", category: "Pasta & Noodles", price: null, priceNote: "Price on request", offer: null, image: "images/pasta-shott-tomato-pouch.jpg" },
+      { id: 27, name: "Bambino Pasta Shott Creamy Cheese", pack: "Pouch (3 Mins)", category: "Pasta & Noodles", price: null, priceNote: "Price on request", offer: null, image: "images/pasta-shott-cheese-pouch.jpg" },
+      { id: 28, name: "Bambino Pasta Shott Cheesy Tomato", pack: "Cup", category: "Pasta & Noodles", price: null, priceNote: "Price on request", offer: null, image: "images/pasta-shott-tomato-cup.jpg" },
+      { id: 29, name: "Bambino Pasta Shott Masala / Mix Veg", pack: "Cup", category: "Pasta & Noodles", price: null, priceNote: "Price on request", offer: null, image: "images/pasta-shott-masala-cup.jpg" },
+
+      // Vermicelli (4)
+      { id: 30, name: "Bambino Roasted Vermicelli (Fortified)", pack: "Pack", category: "Vermicelli", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-roasted-vermicelli.jpg" },
+      { id: 31, name: "Bambino Nutraawell Vermicelli Popular", pack: "Pack", category: "Vermicelli", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-vermicelli-popular.jpg" },
+      { id: 32, name: "Bambino Vermicelli (Sweet or Spicy)", pack: "Pack", category: "Vermicelli", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-vermicelli-classic.jpg" },
+      { id: 33, name: "Balian Vermicelli (0% Maida, 100% Sooji)", pack: "Pack", category: "Vermicelli", price: null, priceNote: "Price on request", offer: null, image: "images/balian-vermicelli.jpg" },
+
+      // Snacks & Namkeen (5)
+      { id: 34, name: "Bambino Balian Fortified Milk Rusk", pack: "Pack", category: "Snacks & Namkeen", price: null, priceNote: "Price on request", offer: null, image: "images/balian-milk-rusk.jpg" },
+      { id: 35, name: "Bambino Balian Fortified Rusk Elaichi", pack: "Pack", category: "Snacks & Namkeen", price: null, priceNote: "Price on request", offer: null, image: "images/balian-elaichi-rusk.jpg" },
+      { id: 36, name: "Bambino Savoury All in One Namkeen", pack: "Strip", category: "Snacks & Namkeen", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-all-in-one.jpg" },
+      { id: 37, name: "Bambino Savoury Salted Peanuts", pack: "Strip", category: "Snacks & Namkeen", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-salted-peanuts.jpg" },
+      { id: 38, name: "Bambino Savoury Moong Dal", pack: "Strip", category: "Snacks & Namkeen", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-moong-dal.jpg" },
+
+      // Sweets & Desserts (8)
+      { id: 39, name: "Bambino Instant Gulab Jamun Mix", pack: "Pouch", category: "Sweets & Desserts", price: null, priceNote: "Price on request", offer: "Buy 1 Get 1 Free", image: "images/bambino-gulab-jamun-mix.jpg" },
+      { id: 40, name: "Bambino Gulab Jamun (Tub)", pack: "450 g (120 g drained)", category: "Sweets & Desserts", price: 40, priceNote: "Check batch expiry", offer: null, image: "images/bambino-gulab-jamun-tub.jpg" },
+      { id: 41, name: "Bambino Premium Gulab Jamun (Tin, Desi Ghee)", pack: "Tin", category: "Sweets & Desserts", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-gulab-jamun-tin.jpg" },
+      { id: 42, name: "Bambino Soan Papdi — Chocolate", pack: "Pack", category: "Sweets & Desserts", price: null, priceNote: "Price on request", offer: null, image: "images/soan-papdi-chocolate.jpg" },
+      { id: 43, name: "Bambino Soan Papdi — Badam", pack: "Pack", category: "Sweets & Desserts", price: null, priceNote: "Price on request", offer: null, image: "images/soan-papdi-badam.jpg" },
+      { id: 44, name: "Bambino Soan Papdi — Coconut", pack: "Pack", category: "Sweets & Desserts", price: null, priceNote: "Price on request", offer: null, image: "images/soan-papdi-coconut.jpg" },
+      { id: 45, name: "Bambino Soan Papdi — Pineapple Flavour", pack: "Pack", category: "Sweets & Desserts", price: null, priceNote: "Price on request", offer: null, image: "images/soan-papdi-pineapple.jpg" },
+      { id: 46, name: "Bambino Soan Papdi — Butterscotch", pack: "Pack", category: "Sweets & Desserts", price: null, priceNote: "Price on request", offer: null, image: "images/soan-papdi-butterscotch.jpg" },
+
+      // Beverage & Condiments (3)
+      { id: 47, name: "Bambino Instant Mix Badam Drink", pack: "Pouch", category: "Beverage & Condiments", price: null, priceNote: "Price on request", offer: "Buy 1 Get 1 Free", image: "images/bambino-badam-drink.jpg" },
+      { id: 48, name: "Bambino Ginger Garlic Paste (Thick & Coarse)", pack: "Pouch", category: "Beverage & Condiments", price: null, priceNote: "Price on request", offer: "Buy 1 Get 1 Free", image: "images/bambino-ginger-garlic.jpg" },
+      { id: 49, name: "Bambino Rasamati Hing (Compounded Asafoetida)", pack: "5 g Jar", category: "Beverage & Condiments", price: null, priceNote: "Price on request", offer: null, image: "images/bambino-hing-5g.jpg" },
+
+      // Cooking Oil & Fat (12)
+      { id: 50, name: "Kaleesuwari Gold Winner Refined Sunflower Oil", pack: "Can", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/gold-winner-can.jpg" },
+      { id: 51, name: "Kaleesuwari Gold Winner Refined Sunflower Oil", pack: "Value Pack Jar", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/gold-winner-jar.jpg" },
+      { id: 52, name: "Kaleesuwari Gold Winner Refined Sunflower Oil", pack: "PET Bottle", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/gold-winner-bottle.jpg" },
+      { id: 53, name: "Kaleesuwari Gold Winner Refined Sunflower Oil", pack: "Pouch", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/gold-winner-pouch.jpg" },
+      { id: 54, name: "Gold Winner Physically Refined Rice Bran Oil", pack: "Pouch", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/gold-winner-rice-bran.jpg" },
+      { id: 55, name: "Parisons Liberty Refined Sunflower Oil", pack: "Pouch", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/parisons-sunflower.jpg" },
+      { id: 56, name: "Parisons Liberty Vanaspati (Transfat Free)", pack: "Pouch", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/parisons-vanaspati.jpg" },
+      { id: 57, name: "Mr. Gold Refined Sunflower Oil", pack: "1 L Pouch", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/mr-gold-sunflower-1l.jpg" },
+      { id: 58, name: "Mr. Gold Kachi Ghani Mustard Oil", pack: "PET Bottle", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/mr-gold-mustard.jpg" },
+      { id: 59, name: "Mr. Gold Refined Rice Bran Oil", pack: "1 L (910 g) PET Bottle", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/mr-gold-rice-bran-1l.jpg" },
+      { id: 60, name: "Keral Shuddhi Coconut Oil (വെളിച്ചെണ്ണ)", pack: "Pouch", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/keral-shuddhi-coconut.jpg" },
+      { id: 61, name: "Silabus (ശിലബസ്) Coconut Oil (വെളിച്ചെണ്ണ)", pack: "200 ml Pouch", category: "Cooking Oil & Fat", price: null, priceNote: "Price on request", offer: null, image: "images/silabus-coconut-200ml.jpg" },
+    ];
+
+    const CATEGORY_META = {
+      "All": { emoji: "🛒", grad: "from-emerald-100 to-teal-100" },
+      "Rice": { emoji: "🌾", grad: "from-amber-100 to-yellow-50" },
+      "Rice Flour": { emoji: "🍚", grad: "from-emerald-50 to-lime-100" },
+      "Cooking Oil & Fat": { emoji: "🫒", grad: "from-yellow-100 to-amber-50" },
+      "Pasta & Noodles": { emoji: "🍝", grad: "from-orange-100 to-amber-50" },
+      "Vermicelli": { emoji: "🍜", grad: "from-rose-50 to-amber-100" },
+      "Dairy": { emoji: "🥛", grad: "from-sky-100 to-blue-50" },
+      "Snacks & Namkeen": { emoji: "🥜", grad: "from-orange-50 to-yellow-100" },
+      "Sweets & Desserts": { emoji: "🍬", grad: "from-pink-100 to-rose-50" },
+      "Beverage & Condiments": { emoji: "🍯", grad: "from-amber-100 to-orange-50" },
+    };
+
+    const CATEGORIES = Object.keys(CATEGORY_META);
+
+    // Persisted Local State
+    const STORAGE_KEYS = {
+      cart: 'ua_cart_v1',
+      favs: 'ua_favs_v1',
+      reactions: 'ua_reactions_v1',
+      wa: 'ua_whatsapp_v1',
+    };
+
+    let state = {
+      category: 'All',
+      search: '',
+      offersOnly: false,
+      savedOnly: false,
+      cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || '{}'),       // { id: qty }
+      favs: JSON.parse(localStorage.getItem(STORAGE_KEYS.favs) || '[]'),       // [id, ...]
+      reactions: JSON.parse(localStorage.getItem(STORAGE_KEYS.reactions) || '{}'), // { id: { '👍': n, '🔥': n, '❤️': n } }
+      whatsappNumber: localStorage.getItem(STORAGE_KEYS.wa) || '+91XXXXXXXXXX',
+    };
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart));
+      localStorage.setItem(STORAGE_KEYS.favs, JSON.stringify(state.favs));
+      localStorage.setItem(STORAGE_KEYS.reactions, JSON.stringify(state.reactions));
+      localStorage.setItem(STORAGE_KEYS.wa, state.whatsappNumber);
+    }
+
+    // DOM References
+    const productGrid = document.getElementById('productGrid');
+    const emptyState = document.getElementById('emptyState');
+    const categoryFilters = document.getElementById('categoryFilters');
+    const categoryShowcase = document.getElementById('categoryShowcase');
+    const categoryCardsGrid = document.getElementById('categoryCardsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const offersToggleBtn = document.getElementById('offersToggleBtn');
+    const savedNavBtn = document.getElementById('savedNavBtn');
+    const savedNavIcon = document.getElementById('savedNavIcon');
+    const savedCountBadge = document.getElementById('savedCountBadge');
+    const cartCountBadge = document.getElementById('cartCountBadge');
+    const resultsText = document.getElementById('resultsText');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    // Smooth-scroll helper to jump straight to a category section without hiding the others
+    function slugifyCategory(cat) {
+      return 'cat-' + cat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    function jumpToCategory(cat) {
+      state.category = cat;
+      state.savedOnly = false;
+      updateHeaderBadges();
+      renderCategoryPills();
+      renderCategoryCards();
+      renderProducts();
+
+      if (cat === 'All') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const target = document.getElementById(slugifyCategory(cat));
+      if (target) {
+        const yOffset = -84; // account for sticky header
+        const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    function selectCategory(cat) {
+      jumpToCategory(cat);
+    }
+
+    function updateOffersToggleUI() {
+      if (state.offersOnly) {
+        offersToggleBtn.className = 'px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-amber-400 border-amber-500 text-emerald-950 shadow-sm';
+      } else {
+        offersToggleBtn.className = 'px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white border-stone-200 text-stone-700 hover:border-amber-400 hover:text-amber-700 shadow-sm';
+      }
+    }
+
+    function resetAllFilters() {
+      state.category = 'All';
+      state.search = '';
+      state.offersOnly = false;
+      state.savedOnly = false;
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      updateOffersToggleUI();
+      updateHeaderBadges();
+      renderCategoryPills();
+      renderCategoryCards();
+      renderProducts();
+    }
+
+    // Render horizontal category jump pills
+    function renderCategoryPills() {
+      categoryFilters.innerHTML = CATEGORIES.map(cat => {
+        const meta = CATEGORY_META[cat];
+        const active = !state.savedOnly && state.category === cat;
+        return `
+          <button type="button" onclick="jumpToCategory('${cat.replace(/'/g, "\\'")}')"
+            class="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition flex items-center gap-1.5 shadow-xs
+            ${active
+              ? 'bg-emerald-700 border-emerald-700 text-white shadow-emerald-900/15'
+              : 'bg-white border-stone-200 text-stone-700 hover:border-emerald-400 hover:text-emerald-800'}">
+            <span>${meta.emoji}</span>
+            <span>${cat}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Render Category Showcase Cards for Easy One-Tap Section Jumping
+    function renderCategoryCards() {
+      const cats = CATEGORIES.filter(c => c !== 'All');
+      categoryCardsGrid.innerHTML = cats.map(cat => {
+        const meta = CATEGORY_META[cat];
+        const count = PRODUCTS.filter(p => p.category === cat).length;
+        const active = !state.savedOnly && state.category === cat;
+        return `
+          <button type="button" onclick="jumpToCategory('${cat.replace(/'/g, "\\'")}')"
+            class="group text-left p-3.5 rounded-2xl border transition flex items-center gap-3 shadow-xs hover:shadow-md hover:-translate-y-0.5
+            bg-gradient-to-br ${meta.grad}
+            ${active ? 'border-emerald-600 ring-2 ring-emerald-500/30' : 'border-stone-200/80 hover:border-emerald-300'}">
+            <span class="text-2xl sm:text-3xl drop-shadow-xs group-hover:scale-110 transition-transform">${meta.emoji}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-stone-900 truncate leading-tight">${cat}</div>
+              <div class="text-[11px] font-semibold text-stone-600 mt-0.5">${count} item${count === 1 ? '' : 's'}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Helper: Build a single product card
+    function buildCardHTML(p) {
+      const meta = CATEGORY_META[p.category] || { emoji: "📦", grad: "from-stone-100 to-stone-50" };
+      const isFav = state.favs.includes(p.id);
+      const qty = state.cart[p.id] || 0;
+      const r = state.reactions[p.id] || { '👍': 0, '🔥': 0, '❤️': 0 };
+
+      let offerBadge = '';
+      if (p.offer) {
+        const is50 = p.offer.includes('50%');
+        const isBogo = p.offer.toLowerCase().includes('buy 1');
+        const badgeCls = is50
+          ? 'bg-rose-600 text-white'
+          : isBogo
+            ? 'bg-amber-400 text-emerald-950'
+            : 'bg-emerald-700 text-white';
+        offerBadge = `<span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm ${badgeCls}">${p.offer}</span>`;
+      }
+
+      let priceHTML = '';
+      if (p.price !== null) {
+        priceHTML = `
+          <div class="flex items-baseline gap-2">
+            <span class="text-lg font-extrabold text-emerald-900">₹${p.price.toLocaleString('en-IN')}</span>
+            ${p.mrp && p.mrp > p.price ? `<span class="text-xs text-stone-400 line-through">₹${p.mrp.toLocaleString('en-IN')}</span>` : ''}
+          </div>
+          ${p.priceNote && p.priceNote !== `MRP ₹${p.mrp}` ? `<p class="text-[11px] text-amber-700 font-medium">${p.priceNote}</p>` : ''}
+        `;
+      } else {
+        priceHTML = `<div class="text-xs font-semibold text-stone-500 bg-stone-100 inline-block px-2.5 py-1 rounded-lg">${p.priceNote}</div>`;
+      }
+
+      return `
+        <article class="product-card bg-white rounded-3xl border border-stone-200/80 overflow-hidden flex flex-col">
+          <div class="relative h-44 bg-gradient-to-br ${meta.grad} flex items-center justify-center overflow-hidden">
+            ${offerBadge}
+            <button type="button" onclick="toggleFavorite(${p.id}, this)" aria-label="Save favorite"
+              class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs shadow-sm flex items-center justify-center transition hover:scale-110 active:scale-95">
+              <i class="${isFav ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-stone-500'} text-base"></i>
+            </button>
+
+            <img src="${p.image}" alt="${p.name.replace(/"/g, '&quot;')}" loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-300"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;" class="flex-col items-center justify-center p-4 text-center select-none">
+              <span class="text-5xl drop-shadow-sm mb-1.5">${meta.emoji}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500/90 bg-white/60 px-2.5 py-0.5 rounded-full">${p.category}</span>
+            </div>
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">${p.category}</span>
+              <span class="text-[11px] font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-md">${p.pack}</span>
+            </div>
+
+            <h3 class="font-bold text-sm text-stone-900 leading-snug mb-2 line-clamp-2 min-h-[2.5rem]">${p.name}</h3>
+
+            <div class="mb-3">${priceHTML}</div>
+
+            <div class="flex items-center gap-1.5 mb-3 pt-2 border-t border-stone-100">
+              ${['👍', '🔥', '❤️'].map(em => `
+                <button type="button" onclick="reactProduct(${p.id}, '${em}', this)"
+                  class="px-2 py-1 rounded-full text-[11px] font-semibold border transition flex items-center gap-1 active:scale-90
+                  ${r[em] > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200/70 text-stone-500 hover:bg-stone-100'}">
+                  <span>${em}</span>
+                  <span>${r[em] || 0}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="mt-auto">
+              ${qty === 0 ? `
+                <button type="button" onclick="addToCart(${p.id})"
+                  class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                  Add to Order
+                </button>
+              ` : `
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl p-1">
+                  <button type="button" onclick="updateCartQty(${p.id}, -1)"
+                    class="w-9 h-8 rounded-lg bg-white text-emerald-800 font-extrabold shadow-xs hover:bg-emerald-100 transition flex items-center justify-center">
+                    <i class="fa-solid fa-minus text-xs"></i>
+                  </button>
+                  <span class="text-sm font-extrabold text-emerald-950">${qty} in order</span>
+                  <button type="button" onclick="updateCartQty(${p.id}, 1)"
+                    class="w-9 h-8 rounded-lg bg-emerald-700 text-white font-extrabold shadow-xs hover:bg-emerald-800 transition flex items-center justify-center">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function updateHeaderBadges() {
+      const totalCartQty = Object.values(state.cart).reduce((a, b) => a + b, 0);
+      cartCountBadge.textContent = totalCartQty;
+
+      const favCount = state.favs.length;
+      if (favCount > 0) {
+        savedCountBadge.textContent = favCount;
+        savedCountBadge.classList.remove('hidden');
+      } else {
+        savedCountBadge.classList.add('hidden');
+      }
+
+      if (state.savedOnly) {
+        savedNavBtn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-600');
+        savedNavIcon.className = 'fa-solid fa-heart text-rose-500';
+      } else {
+        savedNavBtn.classList.remove('border-rose-400', 'bg-rose-50', 'text-rose-600');
+        savedNavIcon.className = 'fa-regular fa-heart';
+      }
+    }
+
+    // Filter Products (always keeps all categories visible when only jumping via pills)
+    function getFilteredProducts() {
+      const q = state.search.trim().toLowerCase();
+      return PRODUCTS.filter(p => {
+        if (state.savedOnly && !state.favs.includes(p.id)) return false;
+        if (state.offersOnly && !p.offer) return false;
+        if (q) {
+          const hay = `${p.name} ${p.category} ${p.pack} ${p.offer || ''} ${p.priceNote || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Render Products Grouped into Distinct Category Sections (Responsive across all devices)
+    function renderProducts() {
+      const list = getFilteredProducts();
+      const hasFilters = state.search.trim() !== '' || state.offersOnly || state.savedOnly;
+      resetFiltersBtn.classList.toggle('hidden', !hasFilters);
+
+      categoryShowcase.classList.toggle('hidden', state.search.trim() !== '' || state.savedOnly || state.offersOnly);
+
+      if (state.savedOnly) {
+        resultsText.textContent = `Showing ${list.length} saved favorite${list.length === 1 ? '' : 's'}`;
+      } else {
+        resultsText.textContent = `Showing ${list.length} of ${PRODUCTS.length} products across distinct sections`;
+      }
+
+      if (list.length === 0) {
+        productGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      // Group items by category so nothing is ever mixed together
+      const groups = {};
+      list.forEach(p => {
+        if (!groups[p.category]) groups[p.category] = [];
+        groups[p.category].push(p);
+      });
+
+      productGrid.className = 'space-y-10';
+      productGrid.innerHTML = Object.entries(groups).map(([cat, items]) => {
+        const meta = CATEGORY_META[cat] || { emoji: "📦", grad: "from-stone-100 to-stone-50" };
+        const isHighlighted = state.category === cat && !state.savedOnly;
+        return `
+          <section id="${slugifyCategory(cat)}" class="scroll-mt-24">
+            <div class="flex items-center justify-between mb-4 px-4 py-3 rounded-2xl bg-gradient-to-r ${meta.grad} border ${isHighlighted ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-stone-200/70'}">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl">${meta.emoji}</span>
+                <div>
+                  <h3 class="font-extrabold text-base sm:text-lg text-stone-900 leading-none">${cat}</h3>
+                  <p class="text-[11px] font-semibold text-stone-600 mt-0.5">${items.length} product${items.length === 1 ? '' : 's'}</p>
+                </div>
+              </div>
+              <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+                class="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-emerald-800 text-xs font-bold shadow-xs border border-stone-200/80 transition">
+                &uarr; Top
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              ${items.map(buildCardHTML).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+    // Render Products Grid (grouped by category when browsing "All")
+    function renderProducts() {
+      const list = getFilteredProducts();
+      const hasFilters = state.category !== 'All' || state.search.trim() !== '' || state.offersOnly || state.savedOnly;
+      resetFiltersBtn.classList.toggle('hidden', !hasFilters);
+
+      // Show the big category showcase when on the main unfiltered browse view
+      categoryShowcase.classList.toggle('hidden', state.search.trim() !== '' || state.savedOnly || state.offersOnly);
+
+      if (state.savedOnly) {
+        resultsText.textContent = `Showing ${list.length} saved favorite${list.length === 1 ? '' : 's'}`;
+      } else {
+        resultsText.textContent = `Showing ${list.length} of ${PRODUCTS.length} products`;
+      }
+
+      if (list.length === 0) {
+        productGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const buildCardHTML = (p) => {
+        const meta = CATEGORY_META[p.category] || { emoji: "📦", grad: "from-stone-100 to-stone-50" };
+        const isFav = state.favs.includes(p.id);
+        const qty = state.cart[p.id] || 0;
+        const r = state.reactions[p.id] || { '👍': 0, '🔥': 0, '❤️': 0 };
+
+        // Badge styling
+        let offerBadge = '';
+        if (p.offer) {
+          const is50 = p.offer.includes('50%');
+          const isBogo = p.offer.toLowerCase().includes('buy 1');
+          const badgeCls = is50
+            ? 'bg-rose-600 text-white'
+            : isBogo
+              ? 'bg-amber-400 text-emerald-950'
+              : 'bg-emerald-700 text-white';
+          offerBadge = `<span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm ${badgeCls}">${p.offer}</span>`;
+        }
+
+        // Price block
+        let priceHTML = '';
+        if (p.price !== null) {
+          priceHTML = `
+            <div class="flex items-baseline gap-2">
+              <span class="text-lg font-extrabold text-emerald-900">₹${p.price.toLocaleString('en-IN')}</span>
+              ${p.mrp && p.mrp > p.price ? `<span class="text-xs text-stone-400 line-through">₹${p.mrp.toLocaleString('en-IN')}</span>` : ''}
+            </div>
+            ${p.priceNote && p.priceNote !== `MRP ₹${p.mrp}` ? `<p class="text-[11px] text-amber-700 font-medium">${p.priceNote}</p>` : ''}
+          `;
+        } else {
+          priceHTML = `<div class="text-xs font-semibold text-stone-500 bg-stone-100 inline-block px-2.5 py-1 rounded-lg">${p.priceNote}</div>`;
+        }
+
+        return `
+          <article class="product-card bg-white rounded-3xl border border-stone-200/80 overflow-hidden flex flex-col">
+            <!-- Thumbnail with graceful fallback -->
+            <div class="relative h-44 bg-gradient-to-br ${meta.grad} flex items-center justify-center overflow-hidden">
+              ${offerBadge}
+              <button type="button" onclick="toggleFavorite(${p.id}, this)" aria-label="Save favorite"
+                class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs shadow-sm flex items-center justify-center transition hover:scale-110 active:scale-95">
+                <i class="${isFav ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-stone-500'} text-base"></i>
+              </button>
+
+              <!-- Real photo if placed in images/, falls back cleanly to emoji badge -->
+              <img src="${p.image}" alt="${p.name.replace(/"/g, '&quot;')}" loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-300"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div style="display:none;" class="flex-col items-center justify-center p-4 text-center select-none">
+                <span class="text-5xl drop-shadow-sm mb-1.5">${meta.emoji}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500/90 bg-white/60 px-2.5 py-0.5 rounded-full">${p.category}</span>
+              </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">${p.category}</span>
+                <span class="text-[11px] font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-md">${p.pack}</span>
+              </div>
+
+              <h3 class="font-bold text-sm text-stone-900 leading-snug mb-2 line-clamp-2 min-h-[2.5rem]">${p.name}</h3>
+
+              <div class="mb-3">${priceHTML}</div>
+
+              <!-- Emoji Quick Reactions -->
+              <div class="flex items-center gap-1.5 mb-3 pt-2 border-t border-stone-100">
+                ${['👍', '🔥', '❤️'].map(em => `
+                  <button type="button" onclick="reactProduct(${p.id}, '${em}', this)"
+                    class="px-2 py-1 rounded-full text-[11px] font-semibold border transition flex items-center gap-1 active:scale-90
+                    ${r[em] > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200/70 text-stone-500 hover:bg-stone-100'}">
+                    <span>${em}</span>
+                    <span>${r[em] || 0}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Add to Cart / Stepper -->
+              <div class="mt-auto">
+                ${qty === 0 ? `
+                  <button type="button" onclick="addToCart(${p.id})"
+                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    Add to Order
+                  </button>
+                ` : `
+                  <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl p-1">
+                    <button type="button" onclick="updateCartQty(${p.id}, -1)"
+                      class="w-9 h-8 rounded-lg bg-white text-emerald-800 font-extrabold shadow-xs hover:bg-emerald-100 transition flex items-center justify-center">
+                      <i class="fa-solid fa-minus text-xs"></i>
+                    </button>
+                    <span class="text-sm font-extrabold text-emerald-950">${qty} in order</span>
+                    <button type="button" onclick="updateCartQty(${p.id}, 1)"
+                      class="w-9 h-8 rounded-lg bg-emerald-700 text-white font-extrabold shadow-xs hover:bg-emerald-800 transition flex items-center justify-center">
+                      <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      };
+
+      // When viewing "All" without search/offers/saved filters, group into clearly separated category sections
+      if (state.category === 'All' && !state.search.trim() && !state.offersOnly && !state.savedOnly) {
+        const groups = {};
+        list.forEach(p => {
+          if (!groups[p.category]) groups[p.category] = [];
+          groups[p.category].push(p);
+        });
+        productGrid.className = 'space-y-10';
+        productGrid.innerHTML = Object.entries(groups).map(([cat, items]) => {
+          const meta = CATEGORY_META[cat] || { emoji: "📦", grad: "from-stone-100 to-stone-50" };
+          return `
+            <section>
+              <div class="flex items-center justify-between mb-4 px-4 py-3 rounded-2xl bg-gradient-to-r ${meta.grad} border border-stone-200/70">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">${meta.emoji}</span>
+                  <div>
+                    <h3 class="font-extrabold text-base sm:text-lg text-stone-900 leading-none">${cat}</h3>
+                    <p class="text-[11px] font-semibold text-stone-600 mt-0.5">${items.length} product${items.length === 1 ? '' : 's'}</p>
+                  </div>
+                </div>
+                <button type="button" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+                  class="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-emerald-800 text-xs font-bold shadow-xs border border-stone-200/80 transition">
+                  View only &rarr;
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                ${items.map(buildCardHTML).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
+      } else {
+        productGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5';
+        productGrid.innerHTML = list.map(buildCardHTML).join('');
+      }
+    }
+
+    function updateHeaderBadges() {
+      const totalCartQty = Object.values(state.cart).reduce((a, b) => a + b, 0);
+      cartCountBadge.textContent = totalCartQty;
+
+      const favCount = state.favs.length;
+      if (favCount > 0) {
+        savedCountBadge.textContent = favCount;
+        savedCountBadge.classList.remove('hidden');
+      } else {
+        savedCountBadge.classList.add('hidden');
+      }
+
+      if (state.savedOnly) {
+        savedNavBtn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-600');
+        savedNavIcon.className = 'fa-solid fa-heart text-rose-500';
+      } else {
+        savedNavBtn.classList.remove('border-rose-400', 'bg-rose-50', 'text-rose-600');
+        savedNavIcon.className = 'fa-regular fa-heart';
+      }
+    }
+
+    // Filter Products
+    function getFilteredProducts() {
+      const q = state.search.trim().toLowerCase();
+      return PRODUCTS.filter(p => {
+        if (state.savedOnly && !state.favs.includes(p.id)) return false;
+        if (!state.savedOnly && state.category !== 'All' && p.category !== state.category) return false;
+        if (state.offersOnly && !p.offer) return false;
+        if (q) {
+          const hay = `${p.name} ${p.category} ${p.pack} ${p.offer || ''} ${p.priceNote || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Render Products Grid
+    function renderProducts() {
+      const list = getFilteredProducts();
+      const hasFilters = state.category !== 'All' || state.search.trim() !== '' || state.offersOnly || state.savedOnly;
+      resetFiltersBtn.classList.toggle('hidden', !hasFilters);
+
+      if (state.savedOnly) {
+        resultsText.textContent = `Showing ${list.length} saved favorite${list.length === 1 ? '' : 's'}`;
+      } else {
+        resultsText.textContent = `Showing ${list.length} of ${PRODUCTS.length} products`;
+      }
+
+      if (list.length === 0) {
+        productGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      productGrid.innerHTML = list.map(p => {
+        const meta = CATEGORY_META[p.category] || { emoji: "📦", grad: "from-stone-100 to-stone-50" };
+        const isFav = state.favs.includes(p.id);
+        const qty = state.cart[p.id] || 0;
+        const r = state.reactions[p.id] || { '👍': 0, '🔥': 0, '❤️': 0 };
+
+        // Badge styling
+        let offerBadge = '';
+        if (p.offer) {
+          const is50 = p.offer.includes('50%');
+          const isBogo = p.offer.toLowerCase().includes('buy 1');
+          const badgeCls = is50
+            ? 'bg-rose-600 text-white'
+            : isBogo
+              ? 'bg-amber-400 text-emerald-950'
+              : 'bg-emerald-700 text-white';
+          offerBadge = `<span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm ${badgeCls}">${p.offer}</span>`;
+        }
+
+        // Price block
+        let priceHTML = '';
+        if (p.price !== null) {
+          priceHTML = `
+            <div class="flex items-baseline gap-2">
+              <span class="text-lg font-extrabold text-emerald-900">₹${p.price.toLocaleString('en-IN')}</span>
+              ${p.mrp && p.mrp > p.price ? `<span class="text-xs text-stone-400 line-through">₹${p.mrp.toLocaleString('en-IN')}</span>` : ''}
+            </div>
+            ${p.priceNote && p.priceNote !== `MRP ₹${p.mrp}` ? `<p class="text-[11px] text-amber-700 font-medium">${p.priceNote}</p>` : ''}
+          `;
+        } else {
+          priceHTML = `<div class="text-xs font-semibold text-stone-500 bg-stone-100 inline-block px-2.5 py-1 rounded-lg">${p.priceNote}</div>`;
+        }
+
+        return `
+          <article class="product-card bg-white rounded-3xl border border-stone-200/80 overflow-hidden flex flex-col">
+            <!-- Thumbnail with graceful fallback -->
+            <div class="relative h-44 bg-gradient-to-br ${meta.grad} flex items-center justify-center overflow-hidden">
+              ${offerBadge}
+              <button type="button" onclick="toggleFavorite(${p.id}, this)" aria-label="Save favorite"
+                class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs shadow-sm flex items-center justify-center transition hover:scale-110 active:scale-95">
+                <i class="${isFav ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-stone-500'} text-base"></i>
+              </button>
+
+              <!-- Real photo if placed in images/, falls back cleanly to emoji badge -->
+              <img src="${p.image}" alt="${p.name.replace(/"/g, '&quot;')}" loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-300"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div style="display:none;" class="flex-col items-center justify-center p-4 text-center select-none">
+                <span class="text-5xl drop-shadow-sm mb-1.5">${meta.emoji}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500/90 bg-white/60 px-2.5 py-0.5 rounded-full">${p.category}</span>
+              </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">${p.category}</span>
+                <span class="text-[11px] font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-md">${p.pack}</span>
+              </div>
+
+              <h3 class="font-bold text-sm text-stone-900 leading-snug mb-2 line-clamp-2 min-h-[2.5rem]">${p.name}</h3>
+
+              <div class="mb-3">${priceHTML}</div>
+
+              <!-- Emoji Quick Reactions -->
+              <div class="flex items-center gap-1.5 mb-3 pt-2 border-t border-stone-100">
+                ${['👍', '🔥', '❤️'].map(em => `
+                  <button type="button" onclick="reactProduct(${p.id}, '${em}', this)"
+                    class="px-2 py-1 rounded-full text-[11px] font-semibold border transition flex items-center gap-1 active:scale-90
+                    ${r[em] > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200/70 text-stone-500 hover:bg-stone-100'}">
+                    <span>${em}</span>
+                    <span>${r[em] || 0}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Add to Cart / Stepper -->
+              <div class="mt-auto">
+                ${qty === 0 ? `
+                  <button type="button" onclick="addToCart(${p.id})"
+                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    Add to Order
+                  </button>
+                ` : `
+                  <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl p-1">
+                    <button type="button" onclick="updateCartQty(${p.id}, -1)"
+                      class="w-9 h-8 rounded-lg bg-white text-emerald-800 font-extrabold shadow-xs hover:bg-emerald-100 transition flex items-center justify-center">
+                      <i class="fa-solid fa-minus text-xs"></i>
+                    </button>
+                    <span class="text-sm font-extrabold text-emerald-950">${qty} in order</span>
+                    <button type="button" onclick="updateCartQty(${p.id}, 1)"
+                      class="w-9 h-8 rounded-lg bg-emerald-700 text-white font-extrabold shadow-xs hover:bg-emerald-800 transition flex items-center justify-center">
+                      <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Reactions & Favorites
+    function toggleFavorite(id, btnEl) {
+      const idx = state.favs.indexOf(id);
+      if (idx === -1) {
+        state.favs.push(id);
+        showToast('Saved to favorites ❤️', 'bg-rose-600');
+      } else {
+        state.favs.splice(idx, 1);
+      }
+      persist();
+      updateHeaderBadges();
+      if (btnEl) {
+        btnEl.classList.remove('animate-pop');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('animate-pop');
+      }
+      renderProducts();
+    }
+
+    function reactProduct(id, emoji, btnEl) {
+      if (!state.reactions[id]) state.reactions[id] = { '👍': 0, '🔥': 0, '❤️': 0 };
+      state.reactions[id][emoji] = (state.reactions[id][emoji] || 0) + 1;
+      persist();
+      if (btnEl) {
+        btnEl.classList.remove('animate-pop');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('animate-pop');
+      }
+      renderProducts();
+    }
+
+    // Cart Actions
+    function addToCart(id) {
+      state.cart[id] = (state.cart[id] || 0) + 1;
+      persist();
+      updateHeaderBadges();
+      renderProducts();
+      renderCartDrawer();
+      const prod = PRODUCTS.find(p => p.id === id);
+      showToast(`Added ${prod ? prod.name.split('(')[0].trim() : 'item'} to order`, 'bg-emerald-800');
+    }
+
+    function updateCartQty(id, delta) {
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) {
+        delete state.cart[id];
+      } else {
+        state.cart[id] = next;
+      }
+      persist();
+      updateHeaderBadges();
+      renderProducts();
+      renderCartDrawer();
+    }
+
+    function removeFromCart(id) {
+      delete state.cart[id];
+      persist();
+      updateHeaderBadges();
+      renderProducts();
+      renderCartDrawer();
+    }
+
+    // Cart Drawer UI
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartBackdrop = document.getElementById('cartBackdrop');
+    const cartItemsContainer = document.getElementById('cartItemsContainer');
+    const cartSubtotalEl = document.getElementById('cartSubtotal');
+    const cartUnpricedNote = document.getElementById('cartUnpricedNote');
+
+    function openCart() {
+      renderCartDrawer();
+      cartBackdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        cartBackdrop.classList.remove('opacity-0');
+        cartDrawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCart() {
+      cartBackdrop.classList.add('opacity-0');
+      cartDrawer.classList.add('translate-x-full');
+      setTimeout(() => cartBackdrop.classList.add('hidden'), 300);
+    }
+
+    function renderCartDrawer() {
+      const entries = Object.entries(state.cart);
+      if (entries.length === 0) {
+        cartItemsContainer.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <div class="text-4xl mb-2">🛒</div>
+            <p class="font-bold text-stone-700">Your order list is empty</p>
+            <p class="text-xs text-stone-500 mt-1">Tap &ldquo;Add to Order&rdquo; on any product to start building your list.</p>
+          </div>
+        `;
+        cartSubtotalEl.textContent = '₹0';
+        cartUnpricedNote.classList.add('hidden');
+        return;
+      }
+
+      let subtotal = 0;
+      let hasUnpriced = false;
+
+      cartItemsContainer.innerHTML = entries.map(([idStr, qty]) => {
+        const p = PRODUCTS.find(item => item.id === Number(idStr));
+        if (!p) return '';
+        if (p.price !== null) {
+          subtotal += p.price * qty;
+        } else {
+          hasUnpriced = true;
+        }
+        const meta = CATEGORY_META[p.category] || { emoji: '📦' };
+        return `
+          <div class="bg-white rounded-2xl p-3 border border-stone-200/80 shadow-xs flex items-start gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl shrink-0">${meta.emoji}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-xs font-bold text-stone-900 leading-snug">${p.name}</h4>
+                <button type="button" onclick="removeFromCart(${p.id})" class="text-stone-400 hover:text-rose-600 p-0.5 shrink-0">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+              <p class="text-[11px] text-stone-500 mt-0.5">${p.pack}${p.offer ? ` &bull; <span class="text-amber-700 font-semibold">${p.offer}</span>` : ''}</p>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="text-xs font-bold ${p.price !== null ? 'text-emerald-800' : 'text-stone-500'}">
+                  ${p.price !== null ? `₹${(p.price * qty).toLocaleString('en-IN')}` : 'Price on confirmation'}
+                </span>
+                <div class="flex items-center gap-1.5 bg-stone-100 rounded-lg p-0.5">
+                  <button type="button" onclick="updateCartQty(${p.id}, -1)" class="w-6 h-6 rounded-md bg-white text-stone-700 font-bold text-xs shadow-xs hover:bg-emerald-50">−</button>
+                  <span class="w-5 text-center text-xs font-bold">${qty}</span>
+                  <button type="button" onclick="updateCartQty(${p.id}, 1)" class="w-6 h-6 rounded-md bg-emerald-700 text-white font-bold text-xs shadow-xs hover:bg-emerald-800">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      cartSubtotalEl.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      cartUnpricedNote.classList.toggle('hidden', !hasUnpriced);
+    }
+
+    // Send Order via WhatsApp
+    document.getElementById('sendWhatsAppBtn').addEventListener('click', () => {
+      const entries = Object.entries(state.cart);
+      if (entries.length === 0) {
+        showToast('Add at least one item first!', 'bg-amber-600');
+        return;
+      }
+
+      const customer = document.getElementById('customerNameInput').value.trim() || 'Customer';
+      const note = document.getElementById('deliveryNoteInput').value.trim();
+
+      let lines = [
+        `*New Order — United Agencies*`,
+        `Name: ${customer}`,
+        note ? `Note: ${note}` : null,
+        ``,
+        `*Items Ordered:*`
+      ].filter(Boolean);
+
+      let subtotal = 0;
+      let hasUnpriced = false;
+
+      entries.forEach(([idStr, qty], idx) => {
+        const p = PRODUCTS.find(item => item.id === Number(idStr));
+        if (!p) return;
+        const pricePart = p.price !== null ? `₹${(p.price * qty).toLocaleString('en-IN')}` : 'Price on confirmation';
+        if (p.price !== null) subtotal += p.price * qty;
+        else hasUnpriced = true;
+        const offerTag = p.offer ? ` [${p.offer}]` : '';
+        lines.push(`${idx + 1}. ${p.name} (${p.pack})${offerTag} × *${qty}* — ${pricePart}`);
+      });
+
+      lines.push('');
+      lines.push(`*Priced Items Subtotal:* ₹${subtotal.toLocaleString('en-IN')}`);
+      if (hasUnpriced) {
+        lines.push(`_(Please confirm prices for unlisted items)_`);
+      }
+
+      const cleanNumber = state.whatsappNumber.replace(/[^\d]/g, '');
+      const waBase = cleanNumber && cleanNumber.length >= 10
+        ? `https://wa.me/${cleanNumber}`
+        : `https://wa.me/`;
+      const url = `${waBase}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    // Settings Modal
+    const settingsModal = document.getElementById('settingsModal');
+    const whatsappNumberInput = document.getElementById('whatsappNumberInput');
+
+    function openSettings() {
+      whatsappNumberInput.value = state.whatsappNumber;
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    }
+    function closeSettings() {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    }
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+    document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettings);
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const val = whatsappNumberInput.value.trim() || '+91XXXXXXXXXX';
+      state.whatsappNumber = val;
+      persist();
+      closeSettings();
+      showToast('WhatsApp number saved!', 'bg-emerald-700');
+    });
+
+    // Toast Helper
+    function showToast(message, bgClass = 'bg-emerald-800') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-2.5 rounded-full ${bgClass} text-white text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    // Event Listeners
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', state.search === '');
+      renderProducts();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      state.search = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderProducts();
+    });
+    offersToggleBtn.addEventListener('click', () => {
+      state.offersOnly = !state.offersOnly;
+      updateOffersToggleUI();
+      renderProducts();
+    });
+    savedNavBtn.addEventListener('click', () => {
+      state.savedOnly = !state.savedOnly;
+      updateHeaderBadges();
+      renderCategoryPills();
+      renderProducts();
+    });
+    resetFiltersBtn.addEventListener('click', resetAllFilters);
+
+    document.getElementById('openCartBtn').addEventListener('click', openCart);
+    document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+    cartBackdrop.addEventListener('click', closeCart);
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      state.cart = {};
+      persist();
+      updateHeaderBadges();
+      renderProducts();
+      renderCartDrawer();
+      showToast('Order list cleared', 'bg-stone-700');
+    });
+
+    // Initial Render
+    updateOffersToggleUI();
+    updateHeaderBadges();
+    renderCategoryPills();
+    renderCategoryCards();
+    renderProducts();
+  </script>
+</body>
+</html>
